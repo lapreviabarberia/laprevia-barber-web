@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La Previa Barber — Turnos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f0f11; color: #f4f4f5; margin: 0; padding: 24px; }
+    .card { max-width: 440px; margin: 0 auto; background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 20px; }
+    label { display: block; font-size: 13px; color: #a1a1aa; margin-top: 14px; }
+    input, select, button { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px solid #3f3f46; background: #09090b; color: #fff; font-size: 15px; }
+    button { background: #fafafa; color: #09090b; font-weight: 700; border: none; cursor: pointer; margin-top: 18px; }
+    .msg { margin-top: 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="margin:0 0 6px;">La Previa Barber</h1>
+    <p style="margin:0;color:#a1a1aa;font-size:14px;">Reservá tu turno en segundos.</p>
+
+    <form id="form-turno">
+      <label>Servicio</label>
+      <select name="servicio_id" required>
+        {% for s in servicios %}
+          <option value="{{ s[0] }}">{{ s[1] }} — {{ s[2] }} min — ${{ s[3] }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Tu nombre</label>
+      <input type="text" name="cliente_nombre" required placeholder="Ej: Mati" />
+
+      <label>Tu teléfono (WhatsApp)</label>
+      <input type="tel" name="cliente_telefono" required placeholder="Ej: 1155667788" />
+
+      <label>Día y hora</label>
+      <input type="datetime-local" name="fecha_hora" required />
+
+      <button type="submit" id="btn">Confirmar turno</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("form-turno");
+    const msg = document.getElementById("msg");
+    const btn = document.getElementById("btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      msg.textContent = "Guardando turno (si es la primera vez puede tardar unos segundos)...";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch("/api/turnos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+
+      if (!res.ok) {
+        msg.textContent = json.error || "No se pudo reservar.";
+        btn.disabled = false;
+        return;
+      }
+
+      msg.textContent = `Turno #${json.turno_id} confirmado.`;
+      if (json.wa_url) window.location.href = json.wa_url;
+    });
+  </script>
+</body>
+</html>
