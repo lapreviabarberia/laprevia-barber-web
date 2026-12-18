@@ -1,4 +1,5 @@
-Flask==3.0.3
+flask
+gunicorn
 psycopg[binary]>=3.2.10
-gunicorn==22.0.0
-python-dotenv==1.0.1
+python-dotenv
+tzdata
